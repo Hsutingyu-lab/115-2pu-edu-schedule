@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>靜宜大學教育學程學分控制與排課系統 - 115-2 修正版</title>
+    <title>靜宜大學教育學程學分控制與排課系統 - 115-2 正式課表版</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- html2canvas -->
@@ -41,31 +41,31 @@
         }
         .course-card * { pointer-events: none; }
         
-        /* --- 核心修復：空白課表網格加固，徹底移除 Flex 防止表格崩潰 --- */
+        /* 空白課表網格加固 (不使用 flex 避免表格排版崩潰) */
         .schedule-cell {
-            height: 65px;
-            /* 移除寫死的 width，讓 table-fixed 自動平均分配 5 天的寬度 */
+            height: 68px;
             position: relative;
-            padding: 4px !important; /* 增加一點內距，讓卡片不貼死邊框 */
-            border: 1px solid #cbd5e1 !important; /* 強制保證網格線存在 */
+            padding: 4px !important;
+            border: 1px solid #cbd5e1 !important; 
             background-color: #ffffff;
-            vertical-align: top; /* 確保衝堂的課程從上方開始往下疊加 */
+            vertical-align: top; 
         }
         
         /* 排入課表內的卡片 */
         .schedule-cell .course-card {
             width: 100%;
-            min-height: 55px; /* 給予基本高度 */
+            min-height: 58px; 
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            margin: 0 0 4px 0; /* 衝堂堆疊時的間距 */
-            border-radius: 4px; /* 稍微圓角比較好看 */
+            margin: 0 0 4px 0; 
+            border-radius: 4px; 
             cursor: pointer;
             box-shadow: 0 1px 2px rgba(0,0,0,0.05);
             border-width: 2px !important;
+            padding: 2px 4px;
         }
         .schedule-cell .course-card:last-child {
             margin-bottom: 0;
@@ -85,8 +85,8 @@
         <header class="bg-white rounded-xl shadow-sm p-5 border-l-8 border-blue-700 flex justify-between items-center relative z-10 flex-wrap gap-4">
             <div>
                 <h1 class="text-2xl md:text-3xl font-bold text-gray-800 tracking-tight">靜宜大學師培中心 / 教研所</h1>
-                <p class="text-gray-500 mt-1 font-medium flex items-center gap-2">
-                    115學年度第2學期 修正版排課系統 | 點擊排課 | 缺課精算
+                <p class="text-gray-500 mt-1 font-medium flex items-center gap-2 flex-wrap">
+                    115學年度第2學期 正式選課模擬系統 | 含選課代號與教室資訊
                     <span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded border border-green-200">✅ 自動存檔</span>
                 </p>
             </div>
@@ -107,7 +107,7 @@
         <!-- 儀表板區 -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 relative z-10">
             
-            <!-- 按鈕區 (佔 3 欄) -->
+            <!-- 按鈕區 -->
             <div class="lg:col-span-3 flex flex-col gap-4">
                 <div onclick="openModal('compulsory')" class="flex-1 cursor-pointer bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 p-4 rounded-xl shadow-sm flex flex-col justify-center text-center transition transform hover:-translate-y-1">
                     <h3 class="text-blue-800 font-semibold text-sm flex items-center justify-center gap-2">✅ 歷年已修【必修】</h3>
@@ -119,7 +119,7 @@
                 </div>
             </div>
             
-            <!-- 動態畢業門檻檢核區 (佔 5 欄) -->
+            <!-- 動態畢業門檻檢核區 -->
             <div class="lg:col-span-5 bg-white border border-slate-200 p-4 rounded-xl shadow-sm flex flex-col justify-center">
                 <h3 class="text-slate-800 font-bold mb-2 border-b pb-1">📋 領域畢業門檻檢核 (已修 + 本學期排課)</h3>
                 <div class="grid grid-cols-1 gap-y-1.5 text-sm font-medium">
@@ -131,7 +131,7 @@
                 </div>
             </div>
 
-            <!-- 尚缺學分與必修清單區 (佔 4 欄) -->
+            <!-- 尚缺學分與必修清單區 -->
             <div class="lg:col-span-4 bg-red-50 border border-red-200 p-4 rounded-xl shadow-sm flex flex-col">
                 <h3 class="text-red-800 font-bold mb-2 border-b border-red-200 pb-1">🚨 尚缺學分與必修清單</h3>
                 <div class="flex gap-4 mb-2">
@@ -149,15 +149,13 @@
         <div class="flex flex-col lg:flex-row gap-6 items-start">
             
             <!-- 左側：排課表 -->
-            <div id="export-area" class="w-full lg:w-3/4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden relative z-10">
+            <div id="export-area" class="w-full lg:w-3/4 bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto relative z-10">
                 <div class="bg-slate-800 text-white p-3 text-center font-bold">
                     📅 115-2 學期個人專屬課表
                 </div>
-                <!-- table-fixed 讓欄位平均分配 -->
-                <table class="w-full table-fixed border-collapse bg-white">
+                <table class="w-full table-fixed border-collapse bg-white min-w-[650px]">
                     <thead>
                         <tr class="bg-slate-100 text-slate-600 text-sm border-b-2 border-slate-300">
-                            <!-- 時間欄位固定寬度，其餘天數自動平分 -->
                             <th class="border border-slate-300 p-2 w-24">節次 / 時間</th>
                             <th class="border border-slate-300 p-2">星期一</th>
                             <th class="border border-slate-300 p-2">星期二</th>
@@ -175,7 +173,7 @@
             <!-- 右側：待排課程 -->
             <div class="w-full lg:w-1/4 flex flex-col gap-4 sticky top-4 z-10" data-html2canvas-ignore>
                 
-                <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col" style="height: 52vh; min-height: 420px;">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col" style="height: 55vh; min-height: 440px;">
                     <div class="bg-slate-800 text-white p-3 text-center font-bold">
                         📋 115-2 開放選課清單
                     </div>
@@ -189,10 +187,10 @@
                     </div>
                     
                     <div class="p-2 text-[0.7rem] text-blue-700 bg-blue-50 border-b font-medium text-center leading-relaxed">
-                        💡 點擊下方卡片即可排入課表；若同一時段有多門課將以紅色標示衝突。
+                        💡 點擊卡片即可排入或退回；衝堂將反紅提示，雙時段分班排入其一即自動隱藏另一班。
                     </div>
                     
-                    <div class="overflow-y-auto p-4 space-y-3 flex-grow dropzone bg-slate-50" id="pending">
+                    <div class="overflow-y-auto p-3 space-y-2.5 flex-grow dropzone bg-slate-50" id="pending">
                         <!-- JS 動態生成待排卡片 -->
                     </div>
                 </div>
@@ -229,7 +227,7 @@
                         
                         <div class="flex items-center gap-2">
                             <input type="number" id="custom-course-credits" placeholder="連堂節數" min="1" max="10" class="w-full border border-purple-300 rounded p-2 text-sm">
-                            <button onclick="addCustomCourse()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded text-sm font-bold shadow">建立並排入</button>
+                            <button onclick="addCustomCourse()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded text-sm font-bold shadow whitespace-nowrap">建立並排入</button>
                         </div>
                     </div>
                 </div>
@@ -245,7 +243,7 @@
                 <h2 class="text-xl font-bold text-blue-800">✅ 標記已取得之【必修】學分</h2>
                 <button onclick="closeModal('compulsory')" class="text-gray-500 hover:text-red-500 font-bold text-2xl">&times;</button>
             </div>
-            <div class="text-xs text-gray-500 mb-2">勾選後，該課程將計入畢業門檻。</div>
+            <div class="text-xs text-gray-500 mb-2">勾選後，該課程將計入畢業門檻，並自動從待排清單隱藏。</div>
             <div class="overflow-y-auto flex-grow pr-2 space-y-2" id="modal-list-compulsory"></div>
             <div class="mt-4 pt-4 border-t text-right">
                 <button onclick="closeModal('compulsory')" class="bg-blue-600 text-white px-8 py-2 rounded shadow hover:bg-blue-700 font-bold">完成確認</button>
@@ -260,7 +258,7 @@
                 <h2 class="text-xl font-bold text-orange-800">✅ 標記已取得之【選修】學分</h2>
                 <button onclick="closeModal('elective')" class="text-gray-500 hover:text-red-500 font-bold text-2xl">&times;</button>
             </div>
-            <div class="text-xs text-gray-500 mb-2">勾選後，該課程將計入畢業門檻。</div>
+            <div class="text-xs text-gray-500 mb-2">勾選後，該課程將計入畢業門檻，並自動從待排清單隱藏。</div>
             <div class="overflow-y-auto flex-grow pr-2 space-y-2" id="modal-list-elective"></div>
             <div class="mt-4 pt-4 border-t text-right">
                 <button onclick="closeModal('elective')" class="bg-orange-600 text-white px-8 py-2 rounded shadow hover:bg-orange-700 font-bold">完成確認</button>
@@ -269,10 +267,11 @@
     </div>
 
     <script>
-        // --- 核心資料庫 ---
+        // --- 核心資料庫 (依最新選課系統截圖全面更新) ---
         const REQ_COMP_CREDITS = 34;
         const REQ_ELEC_CREDITS = 12;
         const MAX_EDU_CREDITS_PER_SEM = 15;
+        const STORAGE_KEY = 'puEduScheduleState_115_2_official_v3';
 
         const domainLabels = {
             'basic_subj': '基本學科', 'basic_edu': '教育基礎',
@@ -280,44 +279,47 @@
             'custom_master': '碩士', 'custom_comp': '自訂必修', 'custom_elec': '自訂選修'
         };
 
-        const defaultCoursesData = [
-            // --- 115-2 學期真實開課清單 ---
-            { id: 'c11', name: '學習評量', credits: 2, type: 'compulsory', domain: 'methodology', scheduleInfo: { day: 'mon', startP: 3 } },
-            { id: 'c9', name: '課程設計與發展', credits: 2, type: 'compulsory', domain: 'methodology', scheduleInfo: { day: 'thu', startP: 3 } },
-            { id: 'c6', name: '學習心理與教學', credits: 2, type: 'compulsory', domain: 'basic_edu', scheduleInfo: { day: 'fri', startP: 3 } },
-            
-            // 【數學教材教法】
-            { id: 'c14_A', baseId: 'c14', baseName: '數學教材教法', name: '數學教材教法 (週一3-4)', credits: 2, type: 'compulsory', domain: 'practical', scheduleInfo: { day: 'mon', startP: 3 } },
-            { id: 'c14_B', baseId: 'c14', baseName: '數學教材教法', name: '數學教材教法 (週一9-10)', credits: 2, type: 'compulsory', domain: 'practical', scheduleInfo: { day: 'mon', startP: 9 } },
-            
-            { id: 'e_sp', name: '特殊教育導論', credits: 3, type: 'elective', domain: 'basic_edu', filterType: 'mandatory-elec', scheduleInfo: { day: 'tue', startP: 5 } },
-            { id: 'c5', name: '教育思潮與教育實際', credits: 2, type: 'compulsory', domain: 'basic_edu', scheduleInfo: { day: 'mon', startP: 5 } },
-            { id: 'e_issue', name: '教育議題專題', credits: 2, type: 'elective', domain: 'basic_edu', filterType: 'mandatory-elec', scheduleInfo: { day: 'wed', startP: 5 } },
-            { id: 'c19', name: '雙語教學實習', credits: 2, type: 'compulsory', domain: 'practical', scheduleInfo: { day: 'thu', startP: 5 } },
-            { id: 'e_adapt', name: '適性教學與實務', credits: 2, type: 'elective', domain: 'practical', scheduleInfo: { day: 'thu', startP: 5 } },
-            { id: 'c10', name: '教學原理', credits: 2, type: 'compulsory', domain: 'methodology', scheduleInfo: { day: 'fri', startP: 5 } },
-            { id: 'c16', name: '國民小學教學實習', credits: 2, type: 'compulsory', domain: 'practical', scheduleInfo: { day: 'fri', startP: 5 } },
-            
-            { id: 'c3', name: '國音與說話', credits: 2, type: 'compulsory', domain: 'basic_subj', scheduleInfo: { day: 'mon', startP: 7 } },
-            { id: 'e_life', name: '生命教育', credits: 2, type: 'elective', domain: 'basic_edu', scheduleInfo: { day: 'tue', startP: 7 } },
-            { id: 'c4', name: '社會科領域概論', credits: 2, type: 'compulsory', domain: 'basic_subj', scheduleInfo: { day: 'wed', startP: 7 } },
-            { id: 'c17', name: '班級經營實務', credits: 2, type: 'compulsory', domain: 'practical', scheduleInfo: { day: 'fri', startP: 7 } },
-            { id: 'e_tech', name: '教學科技與運用', credits: 2, type: 'elective', domain: 'methodology', scheduleInfo: { day: 'fri', startP: 7 } },
-            
-            // 【社會科學領域教材教法】
-            { id: 'c15_A', baseId: 'c15', baseName: '社會科學領域教材教法', name: '社會科教材教法 (週一9-10)', credits: 2, type: 'compulsory', domain: 'practical', scheduleInfo: { day: 'mon', startP: 9 } },
-            { id: 'c15_B', baseId: 'c15', baseName: '社會科學領域教材教法', name: '社會科教材教法 (週二9-10)', credits: 2, type: 'compulsory', domain: 'practical', scheduleInfo: { day: 'tue', startP: 9 } },
+        const dayLabels = { 'mon': '一', 'tue': '二', 'wed': '三', 'thu': '四', 'fri': '五' };
 
-            { id: 'c13', name: '國語文科學領域教材教法', credits: 2, type: 'compulsory', domain: 'practical', scheduleInfo: { day: 'mon', startP: 9 } },
-            { id: 'c2', name: '自然科學概論', credits: 2, type: 'compulsory', domain: 'basic_subj', scheduleInfo: { day: 'tue', startP: 9 } },
-            { id: 'c1', name: '普通數學', credits: 2, type: 'compulsory', domain: 'basic_subj', scheduleInfo: { day: 'wed', startP: 9 } },
-            { id: 'e_sch', name: '學校經營與教育行政', credits: 2, type: 'elective', domain: 'basic_edu', scheduleInfo: { day: 'thu', startP: 9 } },
-            { id: 'c18', name: '自然科學領域教材教法', credits: 2, type: 'compulsory', domain: 'practical', scheduleInfo: { day: 'thu', startP: 9 } },
-            { id: 'c_mus', name: '音樂', credits: 2, type: 'compulsory_choice', domain: 'basic_subj', scheduleInfo: { day: 'fri', startP: 9 } },
+        const defaultCoursesData = [
+            // --- 星期一 ---
+            { id: 'c11', code: '2099', classGroup: '初教A', name: '學習評量', credits: 2, type: 'compulsory', domain: 'methodology', teacher: '何曉琪', room: '主顧102', scheduleInfo: { day: 'mon', startP: 3 } },
+            { id: 'c14_A', baseId: 'c14', baseName: '國民小學數學領域教材教法', code: '2104', classGroup: '初教A', name: '國民小學數學領域教材教法 (初教A)', credits: 2, type: 'compulsory', domain: 'practical', teacher: '呂文惠', room: '二研202', scheduleInfo: { day: 'mon', startP: 3 } },
+            { id: 'c5', code: '2100', classGroup: '初教A', name: '教育思潮與教育實際', credits: 2, type: 'compulsory', domain: 'basic_edu', teacher: '何曉琪', room: '格倫110', scheduleInfo: { day: 'mon', startP: 5 } },
+            { id: 'c17', code: '2102', classGroup: '初教A', name: '國民小學班級經營實務', credits: 2, type: 'compulsory', domain: 'practical', teacher: '葉譯聯', room: '思源114', scheduleInfo: { day: 'mon', startP: 5 } },
+            { id: 'c6', code: '2101', classGroup: '初教A', name: '學習心理與教學', credits: 2, type: 'compulsory', domain: 'basic_edu', teacher: '葉譯聯', room: '思源114', scheduleInfo: { day: 'mon', startP: 7 } },
+            { id: 'c3', code: '2093', classGroup: '初教A', name: '國音及說話', credits: 2, type: 'compulsory', domain: 'basic_subj', teacher: '陳瑤玲', room: '伯鐸216', scheduleInfo: { day: 'mon', startP: 9 } },
+            { id: 'c13', code: '2098', classGroup: '初教A', name: '國民小學國語教材教法', credits: 2, type: 'compulsory', domain: 'practical', teacher: '郭雅惠', room: '主顧104', scheduleInfo: { day: 'mon', startP: 9 } },
+            { id: 'c15_A', baseId: 'c15', baseName: '國民小學社會領域教材教法', code: '2106', classGroup: '初教A', name: '國民小學社會領域教材教法 (初教A)', credits: 2, type: 'compulsory', domain: 'practical', teacher: '張崴耑', room: '二研202', scheduleInfo: { day: 'mon', startP: 9 } },
+
+            // --- 星期二 ---
+            { id: 'e_adapt', code: '2110', classGroup: '初教A', name: '適性教學實務(合授)', credits: 2, type: 'elective', domain: 'practical', teacher: '白惠如', room: '主顧104', scheduleInfo: { day: 'tue', startP: 5 } },
+            { id: 'e_life', code: '2107', classGroup: '初教A', name: '生命教育(合授)', credits: 2, type: 'elective', domain: 'basic_edu', teacher: '楊安仁/高榮孝', room: '主顧102', scheduleInfo: { day: 'tue', startP: 7 } },
+            { id: 'c2', code: '2090', classGroup: '初教A', name: '自然科學概論', credits: 2, type: 'compulsory', domain: 'basic_subj', teacher: '李義評', room: '主顧104', scheduleInfo: { day: 'tue', startP: 9 } },
+            { id: 'c14_B', baseId: 'c14', baseName: '國民小學數學領域教材教法', code: '2131', classGroup: '初教B', name: '國民小學數學領域教材教法 (初教B)', credits: 2, type: 'compulsory', domain: 'practical', teacher: '師培未定三', room: '思源227', scheduleInfo: { day: 'tue', startP: 9 } },
+            { id: 'c15_B', baseId: 'c15', baseName: '國民小學社會領域教材教法', code: '2132', classGroup: '初教B', name: '國民小學社會領域教材教法 (初教B)', credits: 2, type: 'compulsory', domain: 'practical', teacher: '張崴耑', room: '二研202', scheduleInfo: { day: 'tue', startP: 9 } },
+
+            // --- 星期三 ---
+            { id: 'c10', code: '2094', classGroup: '初教A', name: '教學原理', credits: 2, type: 'compulsory', domain: 'methodology', teacher: '陳映孜', room: '思源116', scheduleInfo: { day: 'wed', startP: 3 } },
+            { id: 'e_issue', code: '2109', classGroup: '初教A', name: '教育議題專題', credits: 2, type: 'elective', domain: 'basic_edu', filterType: 'mandatory-elec', teacher: '王雅婷', room: '主顧102', scheduleInfo: { day: 'wed', startP: 5 } },
+            { id: 'e1', code: '2089', classGroup: '初教A', name: '兒童英語(雙語/合授)', credits: 2, type: 'elective', domain: 'basic_subj', teacher: '白惠如/葉靜宜', room: '伯鐸415', scheduleInfo: { day: 'wed', startP: 7 } },
+            { id: 'c1', code: '2095', classGroup: '初教A', name: '普通數學', credits: 2, type: 'compulsory', domain: 'basic_subj', teacher: '黃奕恩', room: '主顧102', scheduleInfo: { day: 'wed', startP: 9 } },
+
+            // --- 星期四 ---
+            { id: 'e_sp', code: '2108', classGroup: '初教A', name: '特殊教育導論', credits: 3, type: 'elective', domain: 'basic_edu', filterType: 'mandatory-elec', teacher: '葉譯聯', room: '主顧104', scheduleInfo: { day: 'thu', startP: 2 } },
+            { id: 'c9', code: '2097', classGroup: '初教A', name: '課程設計與發展', credits: 2, type: 'compulsory', domain: 'methodology', teacher: '王雅婷', room: '主顧205', scheduleInfo: { day: 'thu', startP: 3 } },
+            { id: 'c12', code: '2096', classGroup: '初教A', name: '輔導原理與實務', credits: 2, type: 'compulsory', domain: 'methodology', teacher: '葉譯聯', room: '思源114', scheduleInfo: { day: 'thu', startP: 5 } },
+            { id: 'e_bilingual_prac', code: '2113', classGroup: '初教A', name: '國民小學教學實習(雙語/合授)', credits: 2, type: 'elective', domain: 'practical', teacher: '葉靜宜/王雅婷', room: '二研202', scheduleInfo: { day: 'thu', startP: 5 } },
+            { id: 'e_sch', code: '2112', classGroup: '初教A', name: '學校經營與教育行政(合授)', credits: 2, type: 'elective', domain: 'basic_edu', teacher: '過修齊', room: '主顧102', scheduleInfo: { day: 'thu', startP: 9 } },
+            { id: 'c18', code: '2105', classGroup: '初教A', name: '國民小學自然科學領域教材教法', credits: 2, type: 'compulsory', domain: 'practical', teacher: '陳進旺', room: '二研202', scheduleInfo: { day: 'thu', startP: 9 } },
+
+            // --- 星期五 ---
+            { id: 'c16', code: '2092', classGroup: '初教A', name: '國民小學教學實習', credits: 2, type: 'compulsory', domain: 'practical', teacher: '胡憶蓓', room: '主顧102', scheduleInfo: { day: 'fri', startP: 5 } },
+            { id: 'c4', code: '2103', classGroup: '初教A', name: '社會領域概論', credits: 2, type: 'compulsory', domain: 'basic_subj', teacher: '王雅婷', room: '主顧104', scheduleInfo: { day: 'fri', startP: 5 } },
+            { id: 'e_tech', code: '2111', classGroup: '初教A', name: '教學科技與應用', credits: 2, type: 'elective', domain: 'methodology', teacher: '胡憶蓓', room: '主顧316', scheduleInfo: { day: 'fri', startP: 7 } },
+            { id: 'c_mus', code: '2091', classGroup: '初教A', name: '音樂', credits: 2, type: 'compulsory_choice', domain: 'basic_subj', teacher: '張馨方', room: '伯鐸334', scheduleInfo: { day: 'fri', startP: 9 } },
             
-            // --- 未開課之歷年課程 (僅供勾選) ---
-            { id: 'e1', name: '兒童英語', credits: 2, type: 'elective', domain: 'basic_subj', excludeFromPending: true },
-            { id: 'c12', name: '輔導原理與實務', credits: 2, type: 'compulsory', domain: 'methodology', excludeFromPending: true },
+            // --- 本學期未開課之歷年課程 (僅供「歷年已修」勾選) ---
             { id: 'c_art', name: '視覺藝術', credits: 2, type: 'compulsory_choice', domain: 'basic_subj', excludeFromPending: true },
             { id: 'e_bh', name: '行為改變技術', credits: 2, type: 'elective', domain: 'methodology', excludeFromPending: true },
             { id: 'e_kb', name: '鍵盤樂', credits: 2, type: 'elective', domain: 'basic_subj', excludeFromPending: true },
@@ -348,11 +350,11 @@
                 schedule: state.schedule,
                 customCourses: coursesData.filter(c => c.customCategory || c.type === 'custom')
             };
-            localStorage.setItem('puEduScheduleState_115_2_stable', JSON.stringify(dataToSave));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
         }
 
         function loadLocalData() {
-            const savedData = localStorage.getItem('puEduScheduleState_115_2_stable');
+            const savedData = localStorage.getItem(STORAGE_KEY);
             if (savedData) {
                 try {
                     const parsed = JSON.parse(savedData);
@@ -370,6 +372,17 @@
                     }
                 } catch (e) {
                     console.error("載入存檔失敗", e);
+                }
+            } else {
+                // 若為首次進入新版課表，嘗試沿用舊版的「歷年已修」勾選紀錄 (課表則重設以符合最新開課時段)
+                const oldData = localStorage.getItem('puEduScheduleState_115_2_final_v2') || localStorage.getItem('puEduScheduleState_115_2_stable');
+                if (oldData) {
+                    try {
+                        const parsedOld = JSON.parse(oldData);
+                        if (Array.isArray(parsedOld.completed)) {
+                            state.completed = new Set(parsedOld.completed.map(id => id === 'c19' ? 'e_bilingual_prac' : id));
+                        }
+                    } catch (e) {}
                 }
             }
         }
@@ -409,7 +422,7 @@
                 state.completed.clear();
                 state.schedule = {};
                 coursesData = [...defaultCoursesData];
-                localStorage.removeItem('puEduScheduleState_115_2_stable'); 
+                localStorage.removeItem(STORAGE_KEY); 
                 renderUI();
                 filterCourses('all'); 
             }
@@ -435,7 +448,7 @@
                 const imgData = canvas.toDataURL("image/png");
                 const link = document.createElement('a');
                 link.href = imgData;
-                link.download = `靜宜115-2修正版課表_${new Date().toISOString().slice(0,10)}.png`;
+                link.download = `靜宜115-2正式課表_${new Date().toISOString().slice(0,10)}.png`;
                 link.click();
             }).catch(err => {
                 alert("匯出圖片失敗，請重試！");
@@ -536,11 +549,11 @@
                 label.innerHTML = `
                     <div class="flex items-center gap-3">
                         <input type="checkbox" value="${bId}" class="course-checkbox w-6 h-6 text-blue-600 rounded cursor-pointer">
-                        <div class="font-medium text-gray-800 text-lg flex items-baseline">
+                        <div class="font-medium text-gray-800 text-base md:text-lg flex items-baseline flex-wrap">
                             ${displayName} <span class="text-sm text-slate-500 ml-1 font-normal">(${domainText})</span> ${tagsHtml}
                         </div>
                     </div>
-                    <span class="text-sm border px-3 py-1 rounded font-bold ${badgeColor}">${course.credits} 學分</span>
+                    <span class="text-sm border px-3 py-1 rounded font-bold whitespace-nowrap ${badgeColor}">${course.credits} 學分</span>
                 `;
 
                 label.querySelector('input').addEventListener('change', (e) => {
@@ -568,7 +581,7 @@
             const isChoice = course.type === 'compulsory_choice';
             const isMandatoryElec = course.id === 'e_sp' || course.id === 'e_issue';
             
-            let html = `${course.name} <span class="${isSmall ? 'hidden' : 'text-sm text-slate-500 ml-1'} font-normal">(${domainText})</span>`;
+            let html = `${course.name} <span class="${isSmall ? 'hidden' : 'text-xs text-slate-500 ml-1'} font-normal">(${domainText})</span>`;
             let tags = [];
             if (isChoice) tags.push('<span class="text-blue-600 font-bold">(2選1)</span>');
             if (isMandatoryElec) tags.push('<span class="text-red-500 font-bold">(必選)</span>');
@@ -578,6 +591,11 @@
             
             if (tags.length > 0) html += `<span class="text-[0.65rem] ml-1">${tags.join(' ')}</span>`;
             return html;
+        }
+
+        function formatPeriodRange(startP, credits) {
+            if (credits <= 1) return `第${startP}節`;
+            return `第${startP}-${startP + credits - 1}節`;
         }
 
         function removeCourseFromSchedule(courseId) {
@@ -630,7 +648,7 @@
             }
             
             if (isScheduled) {
-                cardClasses += " border-2"; /* 卡片邊框加粗 */
+                cardClasses += " border-2"; 
                 if (totalParts > 1) {
                     if (partIndex === 1) cardClasses += " rounded-t-lg rounded-b-none border-b-0";
                     else if (partIndex === totalParts) cardClasses += " rounded-b-lg rounded-t-none border-t-0 shadow-sm";
@@ -639,26 +657,41 @@
                     cardClasses += " rounded-lg shadow-sm"; 
                 }
                 card.className = cardClasses; 
+
+                const metaLine = [course.code, course.teacher, course.room].filter(Boolean).join(' · ');
                 
                 if (partIndex === 1) {
-                    card.innerHTML = `<div class="font-bold tracking-wide text-[0.8rem] leading-tight px-1 mt-1">${formatCourseLabel(course, true)}</div>`;
-                } else if (partIndex === Math.ceil(totalParts / 2) && totalParts >= 3) {
+                    card.innerHTML = `<div class="font-bold tracking-wide text-[0.78rem] leading-tight px-1">${formatCourseLabel(course, true)}</div>`;
+                    if (totalParts === 1 && metaLine) {
+                        card.innerHTML += `<div class="text-[0.62rem] opacity-75 mt-0.5">${metaLine}</div>`;
+                    }
+                } else if (partIndex === 2) {
+                    card.innerHTML = metaLine
+                        ? `<div class="text-[0.68rem] opacity-80 leading-tight px-1 font-medium">${metaLine}</div>`
+                        : `<div class="text-[0.65rem] opacity-50">⬇️ 連堂</div>`;
+                } else {
                     card.innerHTML = `<div class="text-[0.65rem] opacity-50">⬇️ 連堂佔用中</div>`;
                 }
 
-                card.addEventListener('click', (e) => {
+                card.addEventListener('click', () => {
                     removeCourseFromSchedule(course.id);
                     renderUI();
                 });
 
             } else {
-                cardClasses += " border rounded-lg p-3 justify-between items-center mb-3 bg-white shadow-sm hover:shadow-md";
+                cardClasses += " border rounded-lg p-3 justify-between items-start bg-white shadow-sm hover:shadow-md gap-2";
                 card.className = cardClasses;
+
+                const timeText = course.scheduleInfo
+                    ? `週${dayLabels[course.scheduleInfo.day]} ${formatPeriodRange(course.scheduleInfo.startP, course.credits)}`
+                    : '手動拖曳';
+                const detailParts = [course.code ? `#${course.code}` : '', timeText, course.teacher || '', course.room || ''].filter(Boolean);
+
                 card.innerHTML = `
-                    <div class="font-bold tracking-wide text-[0.85rem] leading-tight">
+                    <div class="font-bold tracking-wide text-[0.83rem] leading-snug">
                         ${formatCourseLabel(course, false)}
-                        <div class="text-[0.65rem] text-gray-400 mt-1 font-normal">
-                            ${course.scheduleInfo ? `📌 預設: 星期${course.scheduleInfo.day==='mon'?'一':course.scheduleInfo.day==='tue'?'二':course.scheduleInfo.day==='wed'?'三':course.scheduleInfo.day==='thu'?'四':'五'} 第${course.scheduleInfo.startP}節` : '手動拖曳'}
+                        <div class="text-[0.68rem] text-slate-500 mt-1 font-normal">
+                            📌 ${detailParts.join(' ｜ ')}
                         </div>
                     </div>
                     <span class="text-[0.7rem] bg-slate-100 text-slate-700 px-2 py-1 rounded-md font-bold whitespace-nowrap self-start border border-slate-200">
@@ -666,7 +699,7 @@
                     </span>
                 `;
 
-                card.addEventListener('click', (e) => {
+                card.addEventListener('click', () => {
                     if (course.scheduleInfo) {
                         attemptSchedule(course.id, course.scheduleInfo.day, course.scheduleInfo.startP);
                         renderUI();
@@ -767,7 +800,6 @@
             document.getElementById('dash-acq-comp').innerText = completedStatus.comp;
             document.getElementById('dash-acq-elec').innerText = completedStatus.elec;
 
-            // 計算尚缺學分與必修清單
             const missingCompCredits = Math.max(0, REQ_COMP_CREDITS - status.comp);
             const missingElecCredits = Math.max(0, REQ_ELEC_CREDITS - status.elec);
             document.getElementById('missing-comp-credits').innerText = missingCompCredits;
