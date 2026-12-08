@@ -95,6 +95,9 @@
                     <p class="text-xs text-gray-500 font-bold">本學期教程已排學分</p>
                     <p class="text-xl font-bold text-gray-800"><span id="current-sem-credits">0</span> / 15</p>
                 </div>
+                <button onclick="openModal('schedule-guide')" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-3 rounded shadow font-bold transition flex items-center gap-2">
+                    📢 選課時程懶人包
+                </button>
                 <button onclick="exportSchedule()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-3 rounded shadow font-bold transition flex items-center gap-2">
                     📸 匯出課表
                 </button>
@@ -236,8 +239,101 @@
         </div>
     </div>
 
+    <!-- Modal：115-2 選課時程懶人包 -->
+    <div id="modal-schedule-guide" onclick="if(event.target === this) closeModal('schedule-guide')" class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50 p-3" style="display: none;" data-html2canvas-ignore>
+        <div class="bg-white w-full max-w-3xl rounded-xl shadow-2xl p-6 max-h-[88vh] flex flex-col">
+            <div class="flex justify-between items-center mb-3 border-b pb-3">
+                <h2 class="text-xl font-bold text-amber-800 flex items-center gap-2">📢 【靜宜大學115-2選課時程懶人包】</h2>
+                <button onclick="closeModal('schedule-guide')" class="text-gray-500 hover:text-red-500 font-bold text-2xl leading-none px-1">&times;</button>
+            </div>
+            
+            <div class="overflow-y-auto flex-grow pr-2 space-y-4 text-sm text-gray-700 leading-relaxed">
+                <div class="bg-amber-50 border-l-4 border-amber-500 p-3 rounded text-amber-900 font-semibold">
+                    下週二（12/15）開始預選！以下為碩博士生及教育學程重要選課時程。
+                </div>
+
+                <!-- 重要時程卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <div class="font-bold text-blue-900 mb-1">🔹 第一階段預選</div>
+                        <ul class="space-y-1 text-xs md:text-sm">
+                            <li>・<span class="font-bold text-blue-700">12/15～12/20，每日 08:00～23:59</span></li>
+                            <li>・結果公告：<span class="font-bold text-blue-700">12/30 後</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <div class="font-bold text-blue-900 mb-1">🔹 第二階段預選</div>
+                        <ul class="space-y-1 text-xs md:text-sm">
+                            <li>・<span class="font-bold text-blue-700">01/04～01/06，每日 08:00～23:59</span></li>
+                            <li>・結果公告：<span class="font-bold text-blue-700">01/15 後</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                        <div class="font-bold text-slate-900 mb-1">🔹 網路加退選</div>
+                        <ul class="space-y-1 text-xs md:text-sm">
+                            <li>・第一輪：02/16、02/19</li>
+                            <li>・第二輪：02/26、03/02</li>
+                            <li>・時間：07:30～23:00</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                        <div class="font-bold text-slate-900 mb-1">🔹 快速退選 / 清單確認 / 停修</div>
+                        <ul class="space-y-1 text-xs md:text-sm">
+                            <li>・<span class="font-semibold">網路快速退選：</span>01/18 09:00～03/01 23:59</li>
+                            <li>・<span class="font-semibold">選課清單確認及下載：</span>03/09 10:00～03/12 17:00</li>
+                            <li>・<span class="font-semibold">學期停修：</span>05/10 08:00～05/16 23:59（限一科、不退費、成績單留有停修紀錄，且須符合最低學分規定）</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 人工加選 -->
+                <div class="bg-orange-50 border border-orange-200 rounded-lg p-3.5">
+                    <div class="font-bold text-orange-900 mb-1">⚠️ 特殊生／特殊個案人工加選</div>
+                    <ul class="space-y-1 text-xs md:text-sm text-orange-950">
+                        <li>・日期：<span class="font-bold">01/18、02/22、03/03</span>（時間：09:00～12:00、13:00～16:00）</li>
+                        <li>・未選上教育學程、影響畢業之課程或未達最低修習學分等符合資格者，備妥選課代號，電洽或臨櫃申請（限尚有餘額之課程）。</li>
+                    </ul>
+                </div>
+
+                <!-- 重要提醒 -->
+                <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-3.5">
+                    <div class="font-bold text-indigo-900 mb-1">📌 重要提醒</div>
+                    <ul class="space-y-1 text-xs md:text-sm text-indigo-950">
+                        <li>・<span class="font-bold">預選：</span>登記篩選制，非先搶先贏。</li>
+                        <li>・<span class="font-bold">加退選：</span>即時選課制，有餘額即選即上。</li>
+                        <li>・不受理人工退選。</li>
+                    </ul>
+                </div>
+
+                <!-- 選課注意事項 -->
+                <div class="bg-red-50 border border-red-200 rounded-lg p-3.5">
+                    <div class="font-bold text-red-900 mb-1.5">⚠️ 選課注意事項</div>
+                    <ul class="space-y-1.5 text-xs md:text-sm text-red-950">
+                        <li>・<span class="font-bold">教程學分上限：</span>教育學程每學期上限為 <span class="font-bold text-red-700">15 學分</span>（碩班課程另計），排課時留意勿超修。</li>
+                        <li>・<span class="font-bold">避免衝堂與重複修課：</span>系統不接受衝堂選課；同時開設初教A、初教B之科目（如數學／社會領域教材教法）擇一時段選修即可。</li>
+                        <li>・<span class="font-bold">核對畢業門檻：</span>選課前先確認各領域尚缺學分，以及「特殊教育導論」、「教育議題專題」等必選科目是否已規劃修習。</li>
+                        <li>・<span class="font-bold">留意開課備註：</span>部分合授／雙語課程或跨班課程可能設有限修條件，預選前請先查閱課程資訊，並備妥選課代號。</li>
+                        <li>・<span class="font-bold">務必查詢結果與確認清單：</span>各階段公告（12/30、01/15）後記得登入確認中選情形，並於 <span class="font-bold text-red-700">03/09～03/12</span> 完成最終選課清單確認與下載，以保障自身權益。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t flex flex-wrap justify-between items-center gap-3">
+                <a href="https://dorac.pu.edu.tw/var/file/59/1059/attach/87/pta_58351_2334279_95976.pdf" target="_blank" rel="noopener noreferrer" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded shadow font-bold text-sm transition flex items-center gap-1.5">
+                    📄 開啟官方選課時間表 (PDF)
+                </a>
+                <button onclick="closeModal('schedule-guide')" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-2 rounded shadow font-bold text-sm transition">
+                    我知道了
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal：必修已修 -->
-    <div id="modal-compulsory" class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50" style="display: none;" data-html2canvas-ignore>
+    <div id="modal-compulsory" onclick="if(event.target === this) closeModal('compulsory')" class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50" style="display: none;" data-html2canvas-ignore>
         <div class="bg-white w-full max-w-2xl rounded-xl shadow-2xl p-6 m-4 max-h-[80vh] flex flex-col">
             <div class="flex justify-between items-center mb-4 border-b pb-2">
                 <h2 class="text-xl font-bold text-blue-800">✅ 標記已取得之【必修】學分</h2>
@@ -252,7 +348,7 @@
     </div>
 
     <!-- Modal：選修已修 -->
-    <div id="modal-elective" class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50" style="display: none;" data-html2canvas-ignore>
+    <div id="modal-elective" onclick="if(event.target === this) closeModal('elective')" class="fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50" style="display: none;" data-html2canvas-ignore>
         <div class="bg-white w-full max-w-2xl rounded-xl shadow-2xl p-6 m-4 max-h-[80vh] flex flex-col">
             <div class="flex justify-between items-center mb-4 border-b pb-2">
                 <h2 class="text-xl font-bold text-orange-800">✅ 標記已取得之【選修】學分</h2>
@@ -321,6 +417,7 @@
             
             // --- 本學期未開課之歷年課程 (僅供「歷年已修」勾選) ---
             { id: 'c_art', name: '視覺藝術', credits: 2, type: 'compulsory_choice', domain: 'basic_subj', excludeFromPending: true },
+            { id: 'e_bilingual_edu', name: '雙語教育-雙語教學課程', credits: 2, type: 'elective', domain: 'methodology', excludeFromPending: true },
             { id: 'e_bh', name: '行為改變技術', credits: 2, type: 'elective', domain: 'methodology', excludeFromPending: true },
             { id: 'e_kb', name: '鍵盤樂', credits: 2, type: 'elective', domain: 'basic_subj', excludeFromPending: true },
             { id: 'e_pic', name: '繪本與教學', credits: 2, type: 'elective', domain: 'methodology', excludeFromPending: true },
@@ -374,7 +471,6 @@
                     console.error("載入存檔失敗", e);
                 }
             } else {
-                // 若為首次進入新版課表，嘗試沿用舊版的「歷年已修」勾選紀錄 (課表則重設以符合最新開課時段)
                 const oldData = localStorage.getItem('puEduScheduleState_115_2_final_v2') || localStorage.getItem('puEduScheduleState_115_2_stable');
                 if (oldData) {
                     try {
@@ -393,6 +489,14 @@
             initModals();
             setupDragAndDrop();
             renderUI();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeModal('compulsory');
+                    closeModal('elective');
+                    closeModal('schedule-guide');
+                }
+            });
         });
 
         function openModal(type) { document.getElementById(`modal-${type}`).style.display = 'flex'; }
